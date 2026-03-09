@@ -25,28 +25,57 @@ class Menu:
     def __init__(self):
         self.items = []
 
+    def add_item(self, item):
+        self.items.append(item)
+
+    def filter_by_category(self, category):
+        return [item for item in self.items if item.category.lower() == category.lower()]
+
+    def sort_by_popularity(self):
+        return sorted(self.items, key=lambda item: item.popularity_rating, reverse=True)
+
 
 class Order:
     def __init__(self, customer):
         self.customer = customer
         self.items = []
 
+    def add_item(self, item):
+        self.items.append(item)
+
+    def calculate_total(self):
+        return sum(item.price for item in self.items)
+
 
 if __name__ == "__main__":
-    # Quick smoke test — confirm attributes store correctly
+    # Full scenario exercising all methods
     customer = Customer("Alex")
-    print(f"Customer: {customer.name}, history: {customer.purchase_history}")
 
     burger = MenuItem("Spicy Burger", 10.99, "Entrees", 4.8)
     soda = MenuItem("Large Soda", 2.49, "Drinks", 4.1)
-    print(f"Item: {burger.name}, ${burger.price}, {burger.category}, rating: {burger.popularity_rating}")
-    print(f"Item: {soda.name}, ${soda.price}, {soda.category}, rating: {soda.popularity_rating}")
+    shake = MenuItem("Chocolate Shake", 4.99, "Drinks", 4.6)
+    brownie = MenuItem("Brownie", 3.49, "Desserts", 3.9)
 
     menu = Menu()
-    menu.items.append(burger)
-    menu.items.append(soda)
-    print(f"Menu has {len(menu.items)} items")
+    menu.add_item(burger)
+    menu.add_item(soda)
+    menu.add_item(shake)
+    menu.add_item(brownie)
 
+    # Filter by category
+    drinks = menu.filter_by_category("Drinks")
+    print(f"Drinks: {[d.name for d in drinks]}")  # [Large Soda, Chocolate Shake]
+
+    # Sort by popularity
+    by_popularity = menu.sort_by_popularity()
+    print(f"By popularity: {[i.name for i in by_popularity]}")  # Spicy Burger, Chocolate Shake, Large Soda, Brownie
+
+    # Build an order and compute total
     order = Order(customer)
-    order.items.append(burger)
-    print(f"Order for {order.customer.name} has {len(order.items)} item(s)")
+    order.add_item(burger)
+    order.add_item(soda)
+    print(f"Order total: ${order.calculate_total():.2f}")  # $13.48
+
+    # Empty order total
+    empty_order = Order(customer)
+    print(f"Empty order total: ${empty_order.calculate_total():.2f}")  # $0.00
